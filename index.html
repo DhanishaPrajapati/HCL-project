@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcadPulse — Student Performance & Attendance Analytics</title>
+  <style>
+    :root {
+      --bg: #F4F6FB;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-muted: #EEF2F7;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: #EEF2FF;
+      --teal: #0D9488;
+      --teal-soft: #CCFBF1;
+      --green: #10B981;
+      --green-soft: #D1FAE5;
+      --green-ink: #065F46;
+      --amber: #F59E0B;
+      --amber-soft: #FEF3C7;
+      --amber-ink: #92400E;
+      --red: #EF4444;
+      --red-soft: #FEE2E2;
+      --red-ink: #991B1B;
+      --indigo-soft: #E0E7FF;
+      --indigo-ink: #3730A3;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --grid-line: #E2E8F0;
+      --row-hover: #F8FAFC;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0B1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #172033;
+      --bg-muted: #1E293B;
+      --border: #1F2937;
+      --border-strong: #334155;
+      --text: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --primary: #6366F1;
+      --primary-hover: #818CF8;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --teal: #14B8A6;
+      --teal-soft: rgba(20, 184, 166, 0.16);
+      --green: #34D399;
+      --green-soft: rgba(16, 185, 129, 0.18);
+      --green-ink: #6EE7B7;
+      --amber: #FBBF24;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --amber-ink: #FCD34D;
+      --red: #F87171;
+      --red-soft: rgba(239, 68, 68, 0.18);
+      --red-ink: #FCA5A5;
+      --indigo-soft: rgba(99, 102, 241, 0.22);
+      --indigo-ink: #C7D2FE;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 26px -8px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+      --grid-line: #1E293B;
+      --row-hover: #172033;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4F46E5 0%, #0D9488 100%);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    /* Navigation Segmented Tabs */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: color-mix(in srgb, var(--bg-elevated) 55%, transparent);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-elevated);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cohort-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--bg-subtle);
+    }
+
+    /* App Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+
+    @media (max-width: 1080px) {
+      .shell { grid-template-columns: 1fr; }
+    }
+
+    /* Filter Rail */
+    .filter-rail {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      height: fit-content;
+      position: sticky;
+      top: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (max-width: 1080px) {
+      .filter-rail { position: static; }
+    }
+
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rail-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .btn-link {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-link:hover { text-decoration: underline; }
+
+    .control-group label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .input-field, .select-field {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus, .select-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--bg-elevated);
+    }
+
+    .thr-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .thr-presets {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .rail-tip {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    /* KPI Bento Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1380px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .ki-indigo { background: var(--primary-soft); color: var(--primary); }
+    .ki-green { background: var(--green-soft); color: var(--green-ink); }
+    .ki-teal { background: var(--teal-soft); color: var(--teal); }
+    .ki-amber { background: var(--amber-soft); color: var(--amber-ink); }
+    .ki-red { background: var(--red-soft); color: var(--red-ink); }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .kpi-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .kpi-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Views */
+    .view { display: none; flex-direction: column; gap: 18px; }
+    .view.active { display: flex; }
+
+    /* Cards & Charts */
+    .charts-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .charts-row-3 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1220px) {
+      .charts-row-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .charts-row-2, .charts-row-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 490px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    thead th.sortable {
+      cursor: pointer;
+    }
+
+    thead th.sortable:hover {
+      color: var(--primary);
+      background: var(--bg-muted);
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    tbody tr.clickable {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    tbody tr.clickable:hover td {
+      background: var(--row-hover);
+    }
+
+    .inline-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 105px;
+    }
+
+    .meter-track {
+      width: 52px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .b-pass { background: var(--green-soft); color: var(--green-ink); }
+    .b-detained { background: var(--amber-soft); color: var(--amber-ink); }
+    .b-fail { background: var(--red-soft); color: var(--red-ink); }
+    .b-tie { background: var(--indigo-soft); color: var(--indigo-ink); }
+    .b-grade {
+      background: var(--bg-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+      min-width: 34px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: none;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Floating Chart Tooltip */
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.1s ease, transform 0.1s ease;
+      max-width: 240px;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Slide-over Scorecard Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: 470px;
+      max-width: 96vw;
+      height: 100%;
+      background: var(--bg-elevated);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: slideIn 0.18s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(24px); opacity: 0.7; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4F46E5, #0D9488);
+      color: #FFF;
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .drawer-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-tile span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .stat-tile strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    .subject-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .sub-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .sub-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      overflow: hidden;
+    }
+
+    .sub-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* SVG hover effects */
+    .svg-hover { cursor: pointer; transition: opacity 0.14s ease; }
+    .svg-hover:hover { opacity: 0.82; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-logo">AP</div>
+      <div>
+        <div class="brand-title">AcadPulse Analytics</div>
+        <div class="brand-sub"><span class="pulse-dot"></span> Student Performance &amp; Attendance • Sem 2</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-view="overview">Overview &amp; Analytics</button>
+      <button class="tab-btn" data-view="toppers">Toppers &amp; Ranks</button>
+      <button class="tab-btn" data-view="lowatt">Low Attendance</button>
+      <button class="tab-btn" data-view="handcheck">20-Student Hand-Check &amp; DQ</button>
+    </nav>
+
+    <div class="header-actions">
+      <span class="cohort-pill num" id="cohortBadge">120 Students • 75% Thr</span>
+      <button class="icon-btn" id="btnExportCohort" title="Export current filtered cohort to CSV">Export CSV</button>
+      <button class="icon-btn" id="btnTheme" title="Toggle light/dark mode">Dark Mode</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Left Filter Rail -->
+    <aside class="filter-rail">
+      <div class="rail-head">
+        <span class="rail-title">Filters &amp; Slicers</span>
+        <button class="btn-link" id="btnReset">Reset all</button>
+      </div>
+
+      <div class="control-group">
+        <label>Search Student</label>
+        <input class="input-field" type="text" id="fSearch" placeholder="Search ID (STU-1001) or name..." />
+      </div>
+
+      <div class="control-group">
+        <label>Program</label>
+        <div class="pill-group" id="programPills">
+          <button class="filter-pill active" data-val="All">All</button>
+          <button class="filter-pill" data-val="B.Tech CSE">CSE</button>
+          <button class="filter-pill" data-val="B.Tech AI&DS">AI&amp;DS</button>
+          <button class="filter-pill" data-val="B.Tech ECE">ECE</button>
+          <button class="filter-pill" data-val="B.Tech ME">ME</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Section</label>
+        <div class="pill-group" id="sectionPills">
+          <button class="filter-pill active" data-val="All">All</button>
+          <button class="filter-pill" data-val="A">Section A</button>
+          <button class="filter-pill" data-val="B">Section B</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Academic Grade</label>
+        <select class="select-field" id="fGrade">
+          <option value="All">All Grades</option>
+          <option value="A+">A+ (90%+)</option>
+          <option value="A">A (80–89.9%)</option>
+          <option value="B+">B+ (70–79.9%)</option>
+          <option value="B">B (60–69.9%)</option>
+          <option value="C">C (50–59.9%)</option>
+          <option value="D">D (40–49.9%)</option>
+          <option value="F">F (&lt;40 or Subject Fail)</option>
+          <option value="F (AB)">F (AB) — Exam Absent</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Final Eligibility Status</label>
+        <select class="select-field" id="fStatus">
+          <option value="All">All Statuses</option>
+          <option value="Pass">Pass (Eligible)</option>
+          <option value="Detained (Low Att.)">Detained (Low Attendance)</option>
+          <option value="Fail (Marks)">Fail (Marks)</option>
+          <option value="Fail (Absent)">Fail (Absent)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Attendance Threshold <span class="thr-badge num" id="thrLabel">75%</span></label>
+        <input type="range" id="fThreshold" min="60" max="90" step="1" value="75" />
+        <div class="thr-presets">
+          <button class="filter-pill thr-preset" data-thr="70">70%</button>
+          <button class="filter-pill thr-preset active" data-thr="75">75%</button>
+          <button class="filter-pill thr-preset" data-thr="80">80%</button>
+          <button class="filter-pill thr-preset" data-thr="85">85%</button>
+        </div>
+      </div>
+
+      <div class="rail-tip">
+        <strong>Interactive Drill-Down:</strong> Click any table row or scatter plot point to open the student's 5-subject scorecard drawer.
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- KPI Bento Row -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Cohort</span>
+            <span class="kpi-icon ki-indigo">#</span>
+          </div>
+          <div class="kpi-value num" id="kTotal">-</div>
+          <div class="kpi-sub" id="kTotalSub">Filtered students</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Pass Rate</span>
+            <span class="kpi-icon ki-green">&#10003;</span>
+          </div>
+          <div class="kpi-value num" id="kPassRate">-</div>
+          <div class="kpi-sub" id="kPassSub">-</div>
+          <div class="kpi-bar"><span id="barPassRate" style="background: var(--green); width: 0%"></span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Avg Marks %</span>
+            <span class="kpi-icon ki-indigo">%</span>
+          </div>
+          <div class="kpi-value num" id="kAvgMarks">-</div>
+          <div class="kpi-sub">Out of 500 marks</div>
+          <div class="kpi-bar"><span id="barAvgMarks" style="background: var(--primary); width: 0%"></span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Avg Attendance</span>
+            <span class="kpi-icon ki-teal">&#9711;</span>
+          </div>
+          <div class="kpi-value num" id="kAvgAtt">-</div>
+          <div class="kpi-sub">120 sessions conducted</div>
+          <div class="kpi-bar"><span id="barAvgAtt" style="background: var(--teal); width: 0%"></span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Low Attendance</span>
+            <span class="kpi-icon ki-amber">!</span>
+          </div>
+          <div class="kpi-value num" id="kLowAtt" style="color: var(--amber);">-</div>
+          <div class="kpi-sub" id="kLowSub">Below 75%</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Absent (AB)</span>
+            <span class="kpi-icon ki-red">AB</span>
+          </div>
+          <div class="kpi-value num" id="kAbsent" style="color: var(--red);">-</div>
+          <div class="kpi-sub">Exam absence cases</div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <div class="view active" id="view-overview">
+        <div class="charts-row-3">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Grade Distribution</div>
+                <div class="card-sub">Color-coded by academic standing</div>
+              </div>
+            </div>
+            <svg id="chartGrades" viewBox="0 0 460 220" width="100%"></svg>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Subject-Wise Average</div>
+                <div class="card-sub">Appeared students (out of 100)</div>
+              </div>
+            </div>
+            <svg id="chartSubjects" viewBox="0 0 400 220" width="100%"></svg>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Final Result Mix</div>
+                <div class="card-sub">Pass vs Detained vs Fail</div>
+              </div>
+            </div>
+            <svg id="chartDonut" viewBox="0 0 380 220" width="100%"></svg>
+          </div>
+        </div>
+
+        <div class="charts-row-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Program Comparison</div>
+                <div class="card-sub">Avg Marks %, Avg Attendance %, and Pass Rate %</div>
+              </div>
+            </div>
+            <svg id="chartPrograms" viewBox="0 0 500 225" width="100%"></svg>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Attendance % vs Academic Score %</div>
+                <div class="card-sub">Click any student dot to inspect scorecard</div>
+              </div>
+            </div>
+            <svg id="chartScatter" viewBox="0 0 500 225" width="100%"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Student Performance Drill-Down</div>
+              <div class="card-sub">Click column headers to sort • Click any row to open scorecard drawer</div>
+            </div>
+            <div class="table-tools">
+              <span class="card-sub num" id="tblCountLabel">120 records</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="standardRank">Rank <span class="sort-ind"></span></th>
+                  <th class="sortable" data-sort="studentId">ID <span class="sort-ind"></span></th>
+                  <th class="sortable" data-sort="studentName">Student Name <span class="sort-ind"></span></th>
+                  <th class="sortable" data-sort="program">Program <span class="sort-ind"></span></th>
+                  <th>Sec</th>
+                  <th class="sortable" data-sort="totalMarks">Total <span class="sort-ind"></span></th>
+                  <th class="sortable" data-sort="percentage">Marks % <span class="sort-ind"></span></th>
+                  <th>Grade</th>
+                  <th class="sortable" data-sort="attendancePct">Attendance <span class="sort-ind"></span></th>
+                  <th>Tie</th>
+                  <th>Final Result</th>
+                </tr>
+              </thead>
+              <tbody id="tblStudents"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: TOPPERS -->
+      <div class="view" id="view-toppers">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Tie-Aware Toppers Leaderboard (Top 15)</div>
+              <div class="card-sub">Competition ranking (Standard Rank) &amp; gapless Dense Rank across active filters</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Std Rank</th><th>Dense Rank</th><th>ID</th><th>Student Name</th><th>Program</th>
+                  <th>Sec</th><th>Total / 500</th><th>Marks %</th><th>Grade</th><th>Att %</th><th>Tie Status</th><th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="tblToppers"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: LOW ATTENDANCE -->
+      <div class="view" id="view-lowatt">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Low Attendance Detention &amp; Counseling List</div>
+              <div class="card-sub">Sorted most critical first with exact shortfall classes needed for eligibility</div>
+            </div>
+            <button class="btn-primary" id="btnExportLow">Export Low-Attendance CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Student Name</th><th>Program</th><th>Sec</th><th>Marks %</th>
+                  <th>Conducted</th><th>Attended</th><th>Att %</th><th>Shortfall Classes</th><th>Risk Tier</th>
+                </tr>
+              </thead>
+              <tbody id="tblLowAtt"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 4: HANDCHECK & DQ -->
+      <div class="view" id="view-handcheck">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Data Quality &amp; Source Reconciliation</div>
+              <div class="card-sub">Raw CSV ingestion vs cleaned &amp; merged analytical dataset</div>
+            </div>
+            <span class="badge b-pass">100% RECONCILED</span>
+          </div>
+          <div class="kpi-grid" id="dqCards"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">20-Student Hand-Check Verification Suite</div>
+              <div class="card-sub">Includes AB marks, exact 75.0% boundary, &lt;40 subject fails, and rank ties</div>
+            </div>
+            <span class="badge b-pass" id="hcSummary">20 / 20 MATCH</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Student Name</th><th>SQL Total</th><th>Hand Total</th>
+                  <th>SQL Grade</th><th>Hand Grade</th><th>SQL Rank</th><th>Hand Rank</th><th>Final Result</th><th>Check</th>
+                </tr>
+              </thead>
+              <tbody id="tblHandCheck"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div class="chart-tooltip" id="chartTooltip"></div>
+
+  <!-- Slide-Over Student Scorecard Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer" role="dialog" aria-modal="true">
+      <div class="drawer-head">
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div class="avatar" id="dAvatar">ST</div>
+          <div>
+            <div style="font-size:16px; font-weight:800;" id="dName">Student Name</div>
+            <div style="font-size:12px; color:var(--text-muted);" id="dMeta">STU-1001 • Program</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="dClose">Close</button>
+      </div>
+
+      <div id="dBadgeRow" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+
+      <div class="drawer-stats" id="dStats"></div>
+
+      <div>
+        <div style="font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-secondary); margin-bottom:10px;">
+          5-Subject Marks Breakdown
+        </div>
+        <div class="subject-bars" id="dSubjects"></div>
+      </div>
+
+      <div style="margin-top:auto; display:flex; justify-content:space-between; gap:10px; padding-top:12px; border-top:1px solid var(--border);">
+        <button class="icon-btn" id="dPrev">&larr; Previous</button>
+        <button class="icon-btn" id="dNext">Next &rarr;</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    let currentData = null;
+    let selectedProgram = 'All';
+    let selectedSection = 'All';
+    let sortKey = 'standardRank';
+    let sortDir = 'asc';
+    let currentDrawerId = null;
+
+    const tooltip = document.getElementById('chartTooltip');
+    function showTip(e, html) {
+      tooltip.innerHTML = html;
+      tooltip.classList.add('visible');
+      const x = Math.min(window.innerWidth - 255, e.clientX + 14);
+      const y = Math.min(window.innerHeight - 90, e.clientY + 14);
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    }
+    function hideTip() { tooltip.classList.remove('visible'); }
+
+    const statusBadge = (st) => {
+      if (st === 'Pass' || st === 'MATCH') return `<span class="badge b-pass">${st}</span>`;
+      if (st.startsWith('Detained')) return `<span class="badge b-detained">${st}</span>`;
+      return `<span class="badge b-fail">${st}</span>`;
+    };
+
+    function getThemeCss(varName) {
+      return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+    }
+
+    async function loadDashboard() {
+      const threshold = document.getElementById('fThreshold').value;
+      const qs = new URLSearchParams({
+        program: selectedProgram,
+        section: selectedSection,
+        grade: document.getElementById('fGrade').value,
+        status: document.getElementById('fStatus').value,
+        threshold,
+        search: document.getElementById('fSearch').value
+      });
+      document.getElementById('thrLabel').textContent = threshold + '%';
+      document.querySelectorAll('.thr-preset').forEach(b => {
+        b.classList.toggle('active', b.dataset.thr === String(threshold));
+      });
+      const res = await fetch('/api/dashboard?' + qs.toString());
+      currentData = await res.json();
+      render(currentData);
+    }
+
+    function renderGradesChart(items) {
+      const svg = document.getElementById('chartGrades');
+      const W = 460, H = 220, padL = 36, padR = 12, padT = 22, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxV = Math.max(4, ...items.map(i => i.count)) * 1.18;
+      const step = plotW / items.length;
+      const bw = Math.min(34, step * 0.62);
+      const colorMap = {
+        'A+': '#10B981', 'A': '#0D9488',
+        'B+': '#4F46E5', 'B': '#6366F1',
+        'C': '#F59E0B', 'D': '#FB923C',
+        'F': '#EF4444', 'F (AB)': '#B91C1C'
+      };
+      const gridClr = getThemeCss('--grid-line');
+      const mutedClr = getThemeCss('--text-muted');
+      const textClr = getThemeCss('--text');
+
+      let out = '';
+      [0, 0.5, 1].forEach(f => {
+        const y = padT + plotH - f * plotH;
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridClr}" stroke-dasharray="${f === 0 ? '' : '3 3'}"/>`;
+        out += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="10" fill="${mutedClr}">${Math.round(maxV * f)}</text>`;
+      });
+
+      items.forEach((it, idx) => {
+        const h = (it.count / maxV) * plotH;
+        const x = padL + idx * step + (step - bw) / 2;
+        const y = padT + plotH - h;
+        const clr = colorMap[it.label] || '#4F46E5';
+        out += `<rect class="svg-hover" data-tip="<strong>Grade ${it.label}</strong><br/>Students: ${it.count}" x="${x}" y="${y}" width="${bw}" height="${Math.max(2, h)}" rx="6" fill="${clr}"/>`;
+        if (it.count > 0) {
+          out += `<text x="${x + bw / 2}" y="${y - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${textClr}">${it.count}</text>`;
+        }
+        out += `<text x="${x + bw / 2}" y="${padT + plotH + 18}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${mutedClr}">${it.label}</text>`;
+      });
+      svg.innerHTML = out;
+      bindSvgTooltips(svg);
+    }
+
+    function renderSubjectsChart(items) {
+      const svg = document.getElementById('chartSubjects');
+      const W = 400, H = 220, padL = 112, padR = 46, padT = 10, padB = 12;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const rowH = plotH / items.length;
+      const trackClr = getThemeCss('--bg-muted');
+      const textClr = getThemeCss('--text');
+      const mutedClr = getThemeCss('--text-muted');
+
+      let out = '';
+      items.forEach((it, idx) => {
+        const cy = padT + idx * rowH + rowH / 2;
+        const barW = (it.avgMarks / 100) * plotW;
+        const clr = it.avgMarks >= 75 ? '#10B981' : it.avgMarks >= 65 ? '#4F46E5' : '#F59E0B';
+        out += `<text x="${padL - 10}" y="${cy + 4}" text-anchor="end" font-size="11.5" font-weight="600" fill="${textClr}">${it.subject}</text>`;
+        out += `<rect x="${padL}" y="${cy - 8}" width="${plotW}" height="16" rx="8" fill="${trackClr}"/>`;
+        out += `<rect class="svg-hover" data-tip="<strong>${it.subject}</strong><br/>Avg Score: ${it.avgMarks} / 100<br/>Absent (AB): ${it.absentCount}" x="${padL}" y="${cy - 8}" width="${Math.max(4, barW)}" height="16" rx="8" fill="${clr}"/>`;
+        out += `<text x="${padL + plotW + 8}" y="${cy + 4}" font-size="11.5" font-weight="700" fill="${textClr}">${it.avgMarks}</text>`;
+        if (it.absentCount > 0) {
+          out += `<text x="${padL + barW - 6}" y="${cy + 3.5}" text-anchor="end" font-size="9" font-weight="700" fill="#FFF">${it.absentCount} AB</text>`;
+        }
+      });
+      svg.innerHTML = out;
+      bindSvgTooltips(svg);
+    }
+
+    function renderDonutChart(items, total) {
+      const svg = document.getElementById('chartDonut');
+      const cx = 105, cy = 110, r = 70, sw = 24;
+      const circ = 2 * Math.PI * r;
+      const colors = {
+        'Pass': '#10B981',
+        'Detained (Low Att.)': '#F59E0B',
+        'Fail (Marks)': '#EF4444',
+        'Fail (Absent)': '#991B1B'
+      };
+      const textClr = getThemeCss('--text');
+      const mutedClr = getThemeCss('--text-muted');
+      const trackClr = getThemeCss('--bg-muted');
+
+      let out = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${trackClr}" stroke-width="${sw}"/>`;
+      let offset = 0;
+      if (total > 0) {
+        items.forEach(it => {
+          if (it.count === 0) return;
+          const frac = it.count / total;
+          const dash = frac * circ;
+          const pct = ((it.count / total) * 100).toFixed(1);
+          out += `<circle class="svg-hover" data-tip="<strong>${it.status}</strong><br/>Count: ${it.count} (${pct}%)" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colors[it.status]}" stroke-width="${sw}" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+          offset += dash;
+        });
+      }
+      out += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="22" font-weight="800" fill="${textClr}">${total}</text>`;
+      out += `<text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${mutedClr}">Students</text>`;
+
+      items.forEach((it, idx) => {
+        const ly = 54 + idx * 34;
+        const pct = total ? ((it.count / total) * 100).toFixed(0) : 0;
+        const shortName = it.status.replace('Detained (Low Att.)', 'Detained');
+        out += `<rect x="200" y="${ly - 9}" width="10" height="10" rx="3" fill="${colors[it.status]}"/>`;
+        out += `<text x="216" y="${ly}" font-size="11.5" font-weight="600" fill="${textClr}">${shortName}</text>`;
+        out += `<text x="368" y="${ly}" text-anchor="end" font-size="11.5" font-weight="700" fill="${mutedClr}">${it.count} (${pct}%)</text>`;
+      });
+
+      svg.innerHTML = out;
+      bindSvgTooltips(svg);
+    }
+
+    function renderProgramChart(items) {
+      const svg = document.getElementById('chartPrograms');
+      const W = 500, H = 225, padL = 38, padR = 14, padT = 28, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const step = plotW / items.length;
+      const bw = 18;
+      const gridClr = getThemeCss('--grid-line');
+      const textClr = getThemeCss('--text');
+      const mutedClr = getThemeCss('--text-muted');
+
+      let out = '';
+      [0, 0.5, 1].forEach(f => {
+        const y = padT + plotH - f * plotH;
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridClr}" stroke-dasharray="${f === 0 ? '' : '3 3'}"/>`;
+        out += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="10" fill="${mutedClr}">${Math.round(f * 100)}%</text>`;
+      });
+
+      out += `<rect x="220" y="6" width="10" height="10" rx="2" fill="#4F46E5"/><text x="234" y="15" font-size="10.5" font-weight="600" fill="${mutedClr}">Marks %</text>`;
+      out += `<rect x="300" y="6" width="10" height="10" rx="2" fill="#0D9488"/><text x="314" y="15" font-size="10.5" font-weight="600" fill="${mutedClr}">Att %</text>`;
+      out += `<rect x="372" y="6" width="10" height="10" rx="2" fill="#10B981"/><text x="386" y="15" font-size="10.5" font-weight="600" fill="${mutedClr}">Pass %</text>`;
+
+      items.forEach((it, i) => {
+        const cx = padL + i * step + step / 2;
+        const bars = [
+          { val: it.avgMarks, clr: '#4F46E5', name: 'Avg Marks', dx: -bw * 1.5 - 3 },
+          { val: it.avgAtt, clr: '#0D9488', name: 'Avg Att', dx: -bw / 2 },
+          { val: it.passRate, clr: '#10B981', name: 'Pass Rate', dx: bw / 2 + 3 }
+        ];
+        bars.forEach(b => {
+          const h = (b.val / 100) * plotH;
+          out += `<rect class="svg-hover" data-tip="<strong>${it.program}</strong><br/>${b.name}: ${b.val}%" x="${cx + b.dx}" y="${padT + plotH - h}" width="${bw}" height="${Math.max(2, h)}" rx="4" fill="${b.clr}"/>`;
+        });
+        out += `<text x="${cx}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="${textClr}">${it.program.replace('B.Tech ', '')}</text>`;
+      });
+      svg.innerHTML = out;
+      bindSvgTooltips(svg);
+    }
+
+    function renderScatter(students, threshold) {
+      const svg = document.getElementById('chartScatter');
+      const W = 500, H = 225, padL = 40, padR = 16, padT = 18, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xMin = 40, xMax = 100;
+      const tx = v => padL + ((v - xMin) / (xMax - xMin)) * plotW;
+      const ty = v => padT + plotH - (v / 100) * plotH;
+      const gridClr = getThemeCss('--grid-line');
+      const mutedClr = getThemeCss('--text-muted');
+
+      const thrX = tx(threshold);
+      let out = `<rect x="${padL}" y="${padT}" width="${Math.max(0, thrX - padL)}" height="${plotH}" fill="rgba(245,158,11,0.08)"/>`;
+      [0, 40, 70, 100].forEach(v => {
+        out += `<line x1="${padL}" y1="${ty(v)}" x2="${W - padR}" y2="${ty(v)}" stroke="${gridClr}" stroke-dasharray="${v === 0 ? '' : '3 3'}"/>`;
+        out += `<text x="${padL - 7}" y="${ty(v) + 4}" text-anchor="end" font-size="10" fill="${mutedClr}">${v}%</text>`;
+      });
+      [40, 60, 75, 90, 100].forEach(v => {
+        out += `<text x="${tx(v)}" y="${padT + plotH + 17}" text-anchor="middle" font-size="10" fill="${mutedClr}">${v}%</text>`;
+      });
+      out += `<line x1="${thrX}" y1="${padT}" x2="${thrX}" y2="${padT + plotH}" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5 4"/>`;
+      out += `<text x="${thrX + 5}" y="${padT + 12}" font-size="10.5" font-weight="700" fill="#D97706">${threshold}% Threshold</text>`;
+
+      students.forEach(s => {
+        const clr = s.finalResult === 'Pass' ? '#10B981' : s.finalResult.startsWith('Detained') ? '#F59E0B' : '#EF4444';
+        out += `<circle class="svg-hover" data-sid="${s.studentId}" data-tip="<strong>${s.studentId} • ${s.studentName}</strong><br/>Marks: ${s.percentage}% | Att: ${s.attendancePct}%<br/>Status: ${s.finalResult}" cx="${tx(s.attendancePct)}" cy="${ty(s.percentage)}" r="4.8" fill="${clr}" fill-opacity="0.86" stroke="#FFF" stroke-width="1"/>`;
+      });
+      svg.innerHTML = out;
+      bindSvgTooltips(svg);
+      svg.querySelectorAll('circle[data-sid]').forEach(c => {
+        c.addEventListener('click', () => openStudentDrawer(c.dataset.sid));
+      });
+    }
+
+    function bindSvgTooltips(svg) {
+      svg.querySelectorAll('[data-tip]').forEach(el => {
+        el.addEventListener('mousemove', e => showTip(e, el.dataset.tip));
+        el.addEventListener('mouseleave', hideTip);
+      });
+    }
+
+    function openStudentDrawer(studentId) {
+      const pool = currentData.students.length ? currentData.students : currentData.toppers;
+      const s = currentData.students.find(x => x.studentId === studentId) ||
+                currentData.toppers.find(x => x.studentId === studentId) ||
+                currentData.lowAttendanceList.find(x => x.studentId === studentId);
+      if (!s) return;
+      currentDrawerId = studentId;
+
+      const initials = s.studentName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('dAvatar').textContent = initials;
+      document.getElementById('dName').textContent = s.studentName;
+      document.getElementById('dMeta').textContent = `${s.studentId} • ${s.program} (Section ${s.section}) • Advisor: ${s.advisor}`;
+
+      document.getElementById('dBadgeRow').innerHTML = `
+        ${statusBadge(s.finalResult)}
+        <span class="badge b-grade">Grade ${s.academicGrade}</span>
+        <span class="badge b-tie">Rank #${s.standardRank} (${s.tieFlag})</span>
+      `;
+
+      document.getElementById('dStats').innerHTML = `
+        <div class="stat-tile"><span>Total Marks</span><strong class="num">${s.totalMarks} / 500 (${s.percentage}%)</strong></div>
+        <div class="stat-tile"><span>Attendance</span><strong class="num">${s.attendancePct}% (${s.attended}/${s.conducted})</strong></div>
+        <div class="stat-tile"><span>Eligibility</span><strong>${s.attendanceStatus}</strong></div>
+        <div class="stat-tile"><span>Shortfall Needed</span><strong class="num">${s.shortfall} classes</strong></div>
+      `;
+
+      const subjects = [
+        { label: 'Mathematics', val: s.math },
+        { label: 'Core Subject I', val: s.core1 },
+        { label: 'Core Subject II', val: s.core2 },
+        { label: 'Applied Science', val: s.core3 },
+        { label: 'Communication', val: s.comm }
+      ];
+      document.getElementById('dSubjects').innerHTML = subjects.map(sub => {
+        const isAb = sub.val === null;
+        const pct = isAb ? 0 : sub.val;
+        const barClr = isAb || sub.val < 40 ? 'var(--red)' : sub.val >= 80 ? 'var(--green)' : 'var(--primary)';
+        const rightText = isAb ? '<span class="badge b-fail">AB (Absent)</span>' : `<span class="num">${sub.val} / 100</span>`;
+        return `
+          <div>
+            <div class="sub-row-head"><span>${sub.label}</span><span>${rightText}</span></div>
+            <div class="sub-track"><div class="sub-fill" style="width:${pct}%; background:${barClr};"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const idx = pool.findIndex(x => x.studentId === studentId);
+      document.getElementById('dPrev').disabled = idx <= 0;
+      document.getElementById('dNext').disabled = idx < 0 || idx >= pool.length - 1;
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    function sortStudents(list) {
+      return [...list].sort((a, b) => {
+        const va = a[sortKey], vb = b[sortKey];
+        const cmp = typeof va === 'string' ? va.localeCompare(vb) : (va - vb);
+        return sortDir === 'asc' ? cmp : -cmp;
+      });
+    }
+
+    function render(d) {
+      const k = d.kpis;
+      document.getElementById('cohortBadge').textContent = `${k.totalStudents} Students • ${d.threshold}% Thr`;
+      document.getElementById('kTotal').textContent = k.totalStudents;
+      document.getElementById('kPassRate').textContent = k.passRate + '%';
+      document.getElementById('kPassSub').textContent = `${k.passCount} of ${k.totalStudents} passed`;
+      document.getElementById('barPassRate').style.width = `${k.passRate}%`;
+      document.getElementById('kAvgMarks').textContent = k.avgMarks + '%';
+      document.getElementById('barAvgMarks').style.width = `${k.avgMarks}%`;
+      document.getElementById('kAvgAtt').textContent = k.avgAtt + '%';
+      document.getElementById('barAvgAtt').style.width = `${k.avgAtt}%`;
+      document.getElementById('kLowAtt').textContent = k.lowAttCount;
+      document.getElementById('kLowSub').textContent = `Below ${d.threshold}% threshold`;
+      document.getElementById('kAbsent').textContent = k.absentCount;
+      document.getElementById('tblCountLabel').textContent = `${k.totalStudents} records`;
+
+      renderGradesChart(d.gradeDist);
+      renderSubjectsChart(d.subjectAverages);
+      renderDonutChart(d.statusBreakdown, k.totalStudents);
+      renderProgramChart(d.programSummary);
+      renderScatter(d.students, d.threshold);
+
+      document.querySelectorAll('th.sortable .sort-ind').forEach(el => { el.textContent = ''; });
+      const activeTh = document.querySelector(`th.sortable[data-sort="${sortKey}"] .sort-ind`);
+      if (activeTh) activeTh.textContent = sortDir === 'asc' ? '▲' : '▼';
+
+      const sorted = sortStudents(d.students);
+      document.getElementById('tblStudents').innerHTML = sorted.length
+        ? sorted.map(s => {
+            const mClr = s.percentage >= 75 ? 'var(--green)' : s.percentage >= 50 ? 'var(--primary)' : 'var(--red)';
+            const aClr = s.attendancePct >= d.threshold ? 'var(--teal)' : 'var(--amber)';
+            return `
+              <tr class="clickable" onclick="openStudentDrawer('${s.studentId}')">
+                <td class="num"><strong>#${s.standardRank}</strong></td>
+                <td class="num">${s.studentId}</td>
+                <td><strong>${s.studentName}</strong></td>
+                <td>${s.program}</td>
+                <td>${s.section}</td>
+                <td class="num">${s.totalMarks}</td>
+                <td>
+                  <div class="inline-meter">
+                    <div class="meter-track"><div class="meter-fill" style="width:${s.percentage}%; background:${mClr};"></div></div>
+                    <span class="num">${s.percentage}%</span>
+                  </div>
+                </td>
+                <td><span class="badge b-grade">${s.academicGrade}</span></td>
+                <td>
+                  <div class="inline-meter">
+                    <div class="meter-track"><div class="meter-fill" style="width:${s.attendancePct}%; background:${aClr};"></div></div>
+                    <span class="num">${s.attendancePct}%</span>
+                  </div>
+                </td>
+                <td>${s.tieFlag.startsWith('Tie') ? `<span class="badge b-tie">${s.tieFlag}</span>` : '<span style="color:var(--text-muted)">Unique</span>'}</td>
+                <td>${statusBadge(s.finalResult)}</td>
+              </tr>`;
+          }).join('')
+        : `<tr><td colspan="11" class="empty-state">No students match the selected filter criteria. Try resetting slicers.</td></tr>`;
+
+      document.getElementById('tblToppers').innerHTML = d.toppers.length
+        ? d.toppers.map(s => `
+            <tr class="clickable" onclick="openStudentDrawer('${s.studentId}')">
+              <td class="num"><strong>#${s.standardRank}</strong></td>
+              <td class="num">${s.denseRank}</td>
+              <td class="num">${s.studentId}</td>
+              <td><strong>${s.studentName}</strong></td>
+              <td>${s.program}</td>
+              <td>${s.section}</td>
+              <td class="num">${s.totalMarks}</td>
+              <td class="num">${s.percentage}%</td>
+              <td><span class="badge b-grade">${s.academicGrade}</span></td>
+              <td class="num">${s.attendancePct}%</td>
+              <td>${s.tieFlag.startsWith('Tie') ? `<span class="badge b-tie">${s.tieFlag}</span>` : 'Unique'}</td>
+              <td>${statusBadge(s.finalResult)}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="12" class="empty-state">No toppers found for current filters.</td></tr>`;
+
+      document.getElementById('tblLowAtt').innerHTML = d.lowAttendanceList.length
+        ? d.lowAttendanceList.map(s => `
+            <tr class="clickable" onclick="openStudentDrawer('${s.studentId}')">
+              <td class="num">${s.studentId}</td>
+              <td><strong>${s.studentName}</strong></td>
+              <td>${s.program}</td>
+              <td>${s.section}</td>
+              <td class="num">${s.percentage}%</td>
+              <td class="num">${s.conducted}</td>
+              <td class="num">${s.attended}</td>
+              <td class="num"><strong>${s.attendancePct}%</strong></td>
+              <td class="num">${s.shortfall}</td>
+              <td><span class="badge ${s.attendancePct < 60 ? 'b-fail' : 'b-detained'}">${s.riskTier}</span></td>
+            </tr>`).join('')
+        : `<tr><td colspan="10" class="empty-state">No low-attendance students under ${d.threshold}% for current filters.</td></tr>`;
+
+      const dq = d.dqSummary;
+      document.getElementById('dqCards').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Raw Marks Rows</div><div class="kpi-value num">${dq.rawMarksRows}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Raw Att Rows</div><div class="kpi-value num">${dq.rawAttendanceRows}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Clean Joined</div><div class="kpi-value num" style="color:var(--teal);">${dq.cleanStudents}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Dupes Removed</div><div class="kpi-value num">${dq.duplicatesRemoved}</div></div>
+        <div class="kpi-card"><div class="kpi-label">AB Normalized</div><div class="kpi-value num">${dq.absentValuesNormalized}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Date/Case Fixes</div><div class="kpi-value num">${dq.whitespaceAndCaseFixes + dq.dateFormatFixes}</div></div>
+      `;
+
+      const matchCnt = d.handCheck20.filter(x => x.checkStatus === 'MATCH').length;
+      document.getElementById('hcSummary').textContent = `${matchCnt} / ${d.handCheck20.length} MATCH`;
+      document.getElementById('tblHandCheck').innerHTML = d.handCheck20.map(s => `
+        <tr class="clickable" onclick="openStudentDrawer('${s.studentId}')">
+          <td class="num">${s.studentId}</td>
+          <td><strong>${s.studentName}</strong></td>
+          <td class="num">${s.totalMarks}</td>
+          <td class="num">${s.expectedTotal}</td>
+          <td><span class="badge b-grade">${s.academicGrade}</span></td>
+          <td><span class="badge b-grade">${s.expectedGrade}</span></td>
+          <td class="num">#${s.standardRank}</td>
+          <td class="num">#${s.expectedRank}</td>
+          <td>${statusBadge(s.finalResult)}</td>
+          <td>${statusBadge(s.checkStatus)}</td>
+        </tr>`).join('');
+    }
+
+    // Pill Filter Events
+    document.querySelectorAll('#programPills .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#programPills .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedProgram = btn.dataset.val;
+        loadDashboard();
+      });
+    });
+
+    document.querySelectorAll('#sectionPills .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sectionPills .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedSection = btn.dataset.val;
+        loadDashboard();
+      });
+    });
+
+    document.querySelectorAll('.thr-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('fThreshold').value = btn.dataset.thr;
+        loadDashboard();
+      });
+    });
+
+    ['fGrade', 'fStatus', 'fThreshold'].forEach(id => {
+      document.getElementById(id).addEventListener('change', loadDashboard);
+      document.getElementById(id).addEventListener('input', loadDashboard);
+    });
+    document.getElementById('fSearch').addEventListener('input', loadDashboard);
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      selectedProgram = 'All';
+      selectedSection = 'All';
+      document.querySelectorAll('#programPills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.val === 'All'));
+      document.querySelectorAll('#sectionPills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.val === 'All'));
+      document.getElementById('fGrade').value = 'All';
+      document.getElementById('fStatus').value = 'All';
+      document.getElementById('fThreshold').value = 75;
+      document.getElementById('fSearch').value = '';
+      loadDashboard();
+    });
+
+    // Sorting
+    document.querySelectorAll('th.sortable').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        else { sortKey = key; sortDir = key === 'totalMarks' || key === 'percentage' || key === 'attendancePct' ? 'desc' : 'asc'; }
+        if (currentData) render(currentData);
+      });
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    // Drawer Controls
+    document.getElementById('dClose').addEventListener('click', () => document.getElementById('drawerBackdrop').classList.remove('open'));
+    document.getElementById('drawerBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'drawerBackdrop') e.target.classList.remove('open');
+    });
+    document.getElementById('dPrev').addEventListener('click', () => {
+      const sorted = sortStudents(currentData.students);
+      const idx = sorted.findIndex(x => x.studentId === currentDrawerId);
+      if (idx > 0) openStudentDrawer(sorted[idx - 1].studentId);
+    });
+    document.getElementById('dNext').addEventListener('click', () => {
+      const sorted = sortStudents(currentData.students);
+      const idx = sorted.findIndex(x => x.studentId === currentDrawerId);
+      if (idx >= 0 && idx < sorted.length - 1) openStudentDrawer(sorted[idx + 1].studentId);
+    });
+
+    // Theme Toggle
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('btnTheme').textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+      if (currentData) render(currentData);
+    });
+
+    // CSV Exports
+    function downloadCsv(filename, header, rows) {
+      const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    document.getElementById('btnExportCohort').addEventListener('click', () => {
+      if (!currentData) return;
+      const hdr = 'Rank,Student_ID,Student_Name,Program,Section,Total_Marks,Percentage,Academic_Grade,Attendance_Pct,Final_Result';
+      const rows = currentData.students.map(s =>
+        [s.standardRank, s.studentId, s.studentName, s.program, s.section, s.totalMarks, s.percentage, s.academicGrade, s.attendancePct, s.finalResult].join(',')
+      );
+      downloadCsv('filtered_student_performance.csv', hdr, rows);
+    });
+
+    document.getElementById('btnExportLow').addEventListener('click', () => {
+      if (!currentData) return;
+      const hdr = 'Student_ID,Student_Name,Program,Section,Marks_Pct,Conducted,Attended,Attendance_Pct,Shortfall_Classes,Risk_Tier';
+      const rows = currentData.lowAttendanceList.map(s =>
+        [s.studentId, s.studentName, s.program, s.section, s.percentage, s.conducted, s.attended, s.attendancePct, s.shortfall, s.riskTier].join(',')
+      );
+      downloadCsv('low_attendance_list.csv', hdr, rows);
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>
